@@ -1,0 +1,5 @@
+input.dash-range-slider-input,
+input.dash-range-slider-max-input,
+input[class*="dash-range-slider"] {
+    display: none !important;
+}
