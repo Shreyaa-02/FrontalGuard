@@ -14,6 +14,7 @@ Built on 3 frontal channels (Fp1, Fp2, Fz) deployable on BrainLink 2ch or BrainB
 
 ## Dashboard
 
+![FrontalGuard Demo](images/frontalguard_demo.gif)
 
 | Session Monitor | SHAP Explainability | Cross-Dataset Validation |
 |---|---|---|
@@ -100,30 +101,29 @@ Download: https://figshare.com/articles/dataset/Multi-channel_EEG_recordings_dur
 Forehead EEG (17 channels) during driving scene observation. 23 subjects, ~2h sessions. Fatigue label = PERCLOS (proportion of eye closure per 8s epoch).
 Download: https://bcmi.sjtu.edu.cn/home/seed/seed-vig.html
 
----
-
 ## Project Structure
+
+```text
 frontalguard/
-├── config.py                        ← all parameters in one place
-├── main.py                          ← run full pipeline: --subject N / --all / --demo
-├── run_loso.py                      ← cross-subject validation + global model
-├── run_seedvig_validation.py        ← zero-shot cross-dataset validation
-├── data/
-│   ├── raw/                         ← Cao .set/.fdt files
-│   ├── seed_vig/                    ← SEED-VIG .mat files
-│   └── processed/                   ← session pickles, models
+│
+├── main.py
+├── config.py
+├── run_loso.py
+├── run_seedvig_validation.py
+│
 ├── src/
-│   ├── loaders/Cao_loader.py        ← EEGLAB .set loader + RT label extraction
-│   ├── features/extractor.py        ← rolling window + 7-feature extraction
-│   ├── models/fatigue_regressor.py  ← XGBoost train/eval/LOSO
-│   ├── trajectory/engine.py         ← smoothing · onset · alert zones · AES · stability
-│   ├── explainability/shap_explainer.py ← SHAP TreeExplainer + plots
-│   ├── dashboard/app.py             ← Plotly Dash (3 tabs)
-│   └── reports/session_report.py    ← PDF report generator
-└── outputs/
-├── plots/                       ← SHAP figures, trajectory plots
-└── reports/                     ← session PDFs, LOSO results JSON
----
+│   ├── dashboard/
+│   ├── explainability/
+│   ├── features/
+│   ├── loaders/
+│   ├── models/
+│   ├── reports/
+│   └── trajectory/
+│
+├── data/
+├── outputs/
+└── notebooks/
+```
 
 ## Quickstart
 
