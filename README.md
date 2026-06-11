@@ -12,9 +12,14 @@ Built on 3 frontal channels (Fp1, Fp2, Fz) deployable on BrainLink 2ch or BrainB
 
 ---
 
+## Demo 
+
+[📹 FrontalGuard Demo Video](images/FrontalGuard_Demo.mp4)
+
 ## Dashboard
 
-![FrontalGuard Demo](images/frontalguard_demo.gif)
+![FrontalGuard Demo](images/FrontalGuard.gif)
+
 
 | Session Monitor | SHAP Explainability | Cross-Dataset Validation |
 |---|---|---|
@@ -47,21 +52,20 @@ Built on 3 frontal channels (Fp1, Fp2, Fz) deployable on BrainLink 2ch or BrainB
 ---
 
 ## Architecture
-Raw EEG (Fp1, Fp2, Fz)
-↓
-Bandpass filter (0.5–45 Hz) + Notch (50 Hz)
-↓
-Rolling windows (30s, 15s step, 50% overlap)
-↓
-Feature extraction (7 features per window)
-↓
-XGBoost regressor → fatigue score per window
-↓
-Savitzky-Golay smoothing → fatigue trajectory
-↓
-Onset detection · Alert zones · AES · Stability Index
-↓
-SHAP explainability · Plotly Dash dashboard · PDF report
+
+```mermaid
+flowchart TD
+    A[Raw EEG<br/>Fp1, Fp2, Fz]
+    B[Bandpass 0.5–45 Hz<br/>+ 50 Hz Notch]
+    C[Rolling Windows<br/>30 s, 15 s step]
+    D[Feature Extraction<br/>7 EEG Features]
+    E[XGBoost Regressor]
+    F[Savitzky-Golay Smoothing]
+    G[Fatigue Analytics<br/>Onset • Alert Zones • AES • Stability]
+    H[SHAP Explainability<br/>Dashboard • PDF Report]
+
+    A --> B --> C --> D --> E --> F --> G --> H
+```
 ---
 
 ## Features
