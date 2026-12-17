@@ -161,7 +161,7 @@ python main.py --demo
 
 ## Motivation
 
-This project emerged directly from field experience — deploying BrainLink 2-channel and BrainBit 3-channel EEG headsets across 7 mine sites (~360 sessions) and in hospital clinical settings. Watching real operators in high-consequence environments raised a question the existing tools couldn't answer well: not just *whether* someone is fatigued, but *when* it started, *how fast* it progressed, and *how resilient* they are to it.
+This project grew out of my CalmSync field work. I collected EEG through the CalmSync app, along with mental-health questionnaires, at 8 coal mine sites (~335 sessions) and later in a hospital psychiatry setting. Seeing mine workers about to start high-risk shifts raised a question existing tools couldn't answer well: not just *whether* someone is fatigued, but *when* it started, *how fast* it progressed and *how well* they recover. The long-term aim is a pre-shift check that flags fatigue risk before a worker goes underground.
 
 FrontalGuard is the scientific foundation for that question.
 
