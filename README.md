@@ -1,7 +1,8 @@
 # FrontalGuard
 ### Cognitive Fatigue Trajectory Monitor — Frontal EEG Analytics
 
-![Python](https://img.shields.io/badge/Python-3.11-blue)
+[![Tests](https://github.com/Shreyaa-02/FrontalGuard/actions/workflows/tests.yml/badge.svg)](https://github.com/Shreyaa-02/FrontalGuard/actions/workflows/tests.yml)
+![Python](https://img.shields.io/badge/Python-3.9-blue)
 ![XGBoost](https://img.shields.io/badge/Model-XGBoost-orange)
 ![Datasets](https://img.shields.io/badge/Datasets-Cao%20%2B%20SEED--VIG-green)
 ![Channels](https://img.shields.io/badge/EEG-Fp1%20·%20Fp2%20·%20Fz-purple)
@@ -123,6 +124,7 @@ frontalguard/
 ├── config.py
 ├── run_loso.py
 ├── run_seedvig_validation.py
+├── tests/
 │
 ├── src/
 │   ├── dashboard/
@@ -168,6 +170,17 @@ python main.py --demo
 
 ---
 
+## Testing
+
+```bash
+pip install -r requirements-dev.txt
+pytest -v
+```
+
+19 tests on made-up signals cover the features, model, trajectory, result summary and PDF report. No dataset is needed. [TESTING.md](TESTING.md) explains each one.
+
+---
+
 ## Motivation
 
 This project grew out of my CalmSync field work. I collected EEG through the CalmSync app, along with mental-health questionnaires, at 8 coal mine sites (~335 sessions) and later in a hospital psychiatry setting. Seeing mine workers about to start high-risk shifts raised a question existing tools couldn't answer well: not just *whether* someone is fatigued, but *when* it started, *how fast* it progressed and *how well* they recover. The long-term aim is a pre-shift check that flags fatigue risk before a worker goes underground.
@@ -185,6 +198,7 @@ FrontalGuard is the scientific foundation for that question.
 - Within-dataset performance on a new person is weak (LOSO r = 0.199, or 0.082 without the duplicated recording)
 - Features are not identical across the two datasets: SEED-VIG provides band features, so spectral entropy is approximated by a gamma/total ratio
 - The code treats the SEED-VIG forehead channels as Fp1, Fpz, Fp2 and Fz; this mapping is an assumption
+- **Known issue:** the Cao EEG is loaded in volts, so most band powers fall below a safety floor and two of the seven features (frontal α asymmetry and β suppression) are constant on most training windows. Converting to microvolts leaves LOSO almost unchanged (r = 0.200) but lowers SEED-VIG to r = 0.382, 21 / 23 positive. Details in [TESTING.md](TESTING.md)
 - Tested on two datasets only
 
 ---

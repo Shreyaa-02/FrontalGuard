@@ -5,6 +5,8 @@ import joblib
 from pathlib import Path
 from sklearn.preprocessing import StandardScaler
 
+from src.validation import summarise_sessions
+
 FOREHEAD_DIR = Path("data/seed_vig/SEED-VIG/Forehead_EEG/EEG_Feature_5Bands")
 PERCLOS_DIR  = Path("data/seed_vig/SEED-VIG/perclos_labels")
 
@@ -13,7 +15,7 @@ payload = joblib.load("data/processed/global_model.pkl")
 model   = payload["model"]
 scaler  = payload["scaler"]
 
-all_r, all_mae = [], []
+names, all_r, all_mae = [], [], []
 
 for mat_file in sorted(FOREHEAD_DIR.glob("*.mat")):
     name = mat_file.stem
@@ -66,6 +68,7 @@ for mat_file in sorted(FOREHEAD_DIR.glob("*.mat")):
 
     r   = np.corrcoef(y_true, y_pred)[0, 1]
     mae = np.mean(np.abs(y_true - y_pred))
+    names.append(name)
     all_r.append(r)
     all_mae.append(mae)
     print(f"  {name}: r={r:.3f}, MAE={mae:.4f}")
@@ -88,23 +91,7 @@ print(f"  Worst session r          : {valid_r.min():.3f}")
 import json
 from pathlib import Path
 
-session_list = []
-for name, r, mae in zip(
-    [f.stem for f in sorted(FOREHEAD_DIR.glob("*.mat"))],
-    all_r.tolist(),
-    all_mae.tolist()
-):
-    session_list.append({"name": name, "pearson_r": round(r, 4) if not np.isnan(r) else None, "mae": round(mae, 4)})
-
-valid_rs = all_r[~np.isnan(all_r)]
-output = {
-    "sessions":       [s for s in session_list if s["pearson_r"] is not None],
-    "mean_pearson_r": round(float(np.mean(valid_rs)), 4),
-    "mean_mae":       round(float(np.mean(all_mae[~np.isnan(all_r)])), 4),
-    "n_total":        int(len(all_r)),
-    "n_valid":        int((~np.isnan(all_r)).sum()),
-    "n_positive":     int((valid_rs > 0).sum()),
-}
+output = summarise_sessions(names, all_r, all_mae)
 Path("outputs/reports").mkdir(exist_ok=True)
 with open("outputs/reports/seedvig_results.json", "w") as f:
     json.dump(output, f, indent=2)
