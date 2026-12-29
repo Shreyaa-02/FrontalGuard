@@ -5,7 +5,7 @@ pip install -r requirements-dev.txt
 pytest -v
 ```
 
-19 tests, about 10 seconds. They use made-up signals only, so neither dataset is needed. GitHub runs them on every push (`.github/workflows/tests.yml`).
+20 tests, about 10 seconds. They use made-up signals only, so neither dataset is needed. GitHub runs them on every push (`.github/workflows/tests.yml`).
 
 They check that the code behaves correctly. They do not check how accurate the model is on real EEG; that is what `run_loso.py` and `run_seedvig_validation.py` are for.
 
@@ -46,6 +46,7 @@ They check that the code behaves correctly. They do not check how accurate the m
 | Extra result rejected | A repeated session raises an error | A real bug: the last session was counted twice, giving 24 sessions instead of 23 |
 | Undefined correlation | That session is left out of the mean | One bad session should not break the result |
 | Identical recordings | Two copies of the same EEG are flagged | A real problem: two files in the public Cao dataset contain the same EEG |
+| Chart labels | Every session gets its own label | A real bug: two sessions shared a label, so their bars overlapped |
 
 **Report** (`tests/test_report.py`): a PDF is created and is not empty.
 

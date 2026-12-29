@@ -51,3 +51,18 @@ def find_duplicate_recordings(recordings: dict) -> list:
         for b in names[i + 1:]
         if np.array_equal(recordings[a], recordings[b])
     ]
+
+
+def session_labels(names) -> list:
+    """
+    Short, unique chart labels for SEED-VIG names such as "4_20151105_noon".
+
+    The date is added only when two sessions would otherwise share a label.
+    """
+    parts  = [n.split("_") for n in names]
+    short  = [f"S{p[0]}-" + ("night" if "night" in p else "noon" if "noon" in p else "session")
+              for p in parts]
+    labels = [f"{s}-{p[1]}" if short.count(s) > 1 else s for s, p in zip(short, parts)]
+    if len(set(labels)) != len(labels):
+        raise ValueError("Two sessions have the same label")
+    return labels

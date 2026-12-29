@@ -15,6 +15,7 @@ import os
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from config import ALERT_THRESHOLD, DASH_PORT, DASH_DEBUG, DASH_HOST, DATA_PROCESSED
+from src.validation import session_labels
 
 from dash import dcc, html, Input, Output, State, callback
 
@@ -492,13 +493,7 @@ def _validation_tab_layout():
     n_total    = results["n_total"]
     n_pos      = results["n_positive"]
 
-    def shorten_name(n):
-        parts = n.split("_")
-        num  = parts[0]
-        time = parts[-1] if parts[-1] in ("noon", "night") else ""
-        return f"S{num}-{time}" if time else f"S{num}"
-
-    names = [shorten_name(n) for n in full_names]
+    names = session_labels(full_names)
 
     # computed before return — no assignments inside html calls
     r_status = "Moderate correlation" if mean_r > 0.5 else \

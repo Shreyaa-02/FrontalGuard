@@ -190,7 +190,7 @@ pip install -r requirements-dev.txt
 pytest -v
 ```
 
-19 tests on made-up signals cover the loader, features, model, trajectory, result summary and PDF report. No dataset is needed. [TESTING.md](TESTING.md) explains each one.
+20 tests on made-up signals cover the loader, features, model, trajectory, result summary and PDF report. No dataset is needed. [TESTING.md](TESTING.md) explains each one.
 
 ---
 
