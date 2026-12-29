@@ -23,7 +23,7 @@ Built on 3 frontal channels (Fp1, Fp2, Fz) deployable on BrainLink 2ch or BrainB
 
 | Session Monitor | SHAP Explainability | Cross-Dataset Validation |
 |---|---|---|
-| Fatigue trajectory, alert episodes, onset detection | Feature attribution per prediction | Zero-shot generalisation to SEED-VIG |
+| Fatigue trajectory, alert episodes, onset detection | Feature attribution per prediction | Zero-shot test on SEED-VIG |
 
 ---
 
@@ -32,22 +32,32 @@ Built on 3 frontal channels (Fp1, Fp2, Fz) deployable on BrainLink 2ch or BrainB
 ### Training — Cao et al. Sustained-Attention Driving EEG
 | Metric | Value |
 |--------|-------|
-| Subjects | 13 |
+| Recordings | 13, one per subject ID (12 unique, see data note) |
 | Total windows | 3,767 |
 | Validation method | Leave-One-Subject-Out (LOSO) |
 | Mean Pearson r | 0.199 |
 | Mean MAE | 0.184 |
+| Mean Pearson r without the duplicated recording | 0.082 (12 recordings, MAE 0.194) |
+
+> **Data note:** two files in the public dataset, `s04_051130m` and `s05_051120m`, contain identical EEG. When one is held out, the model has already seen the same signal in the other, which inflates the LOSO score. With `s05_051120m` removed, mean r falls from 0.199 to 0.082, so predicting fatigue for a new person within this dataset is still weak.
 
 ### Validation — SEED-VIG Vigilance EEG (Zero-Shot, Independent Lab)
 | Metric | Value |
 |--------|-------|
-| Sessions | 24 |
-| Validation method | Zero-shot (no SEED-VIG training data) |
-| Mean Pearson r | **0.451 ± 0.186** |
-| Sessions with positive correlation | **24 / 24** |
+| Sessions | 23 |
+| Validation method | Zero-shot (no SEED-VIG training data; features min-max scaled within each session) |
+| Mean Pearson r | **0.448 ± 0.189** |
+| Sessions with positive correlation | **23 / 23** |
 | Best session r | 0.695 |
 
-> Model trained on RT-based Cao EEG. Tested zero-shot on PERCLOS-based SEED-VIG EEG from a separate laboratory. Cross-dataset r = 0.451 exceeds within-dataset LOSO r = 0.199, demonstrating robust generalisation of frontal EEG fatigue features.
+> Model trained on reaction-time labels from Cao et al. and tested on PERCLOS labels from a separate laboratory. Retrained without the duplicated Cao recording, the result is similar: mean r = 0.438, 23 / 23 positive.
+
+**Extra checks** (run separately, script not in this repo)
+- Time-shifting the predictions 2,000 times gave a highest mean r of 0.11, so the result is unlikely to be chance.
+- After removing the linear trend over each session, mean r is 0.42, so it is not only time-on-task.
+- One input alone, the gamma/total ratio used in place of spectral entropy, reaches mean r = -0.54. That is stronger in magnitude than the full model.
+
+This is a proof of concept. An earlier version of this README reported 24 sessions and r = 0.451 because the script counted the last session twice.
 
 ---
 
@@ -55,8 +65,7 @@ Built on 3 frontal channels (Fp1, Fp2, Fz) deployable on BrainLink 2ch or BrainB
 
 ```mermaid
 flowchart TD
-    A[Raw EEG<br/>Fp1, Fp2, Fz]
-    B[Bandpass 0.5–45 Hz<br/>+ 50 Hz Notch]
+    A[Preprocessed Cao EEG<br/>Fp1, Fp2, Fz]
     C[Rolling Windows<br/>30 s, 15 s step]
     D[Feature Extraction<br/>7 EEG Features]
     E[XGBoost Regressor]
@@ -64,7 +73,7 @@ flowchart TD
     G[Fatigue Analytics<br/>Onset • Alert Zones • AES • Stability]
     H[SHAP Explainability<br/>Dashboard • PDF Report]
 
-    A --> B --> C --> D --> E --> F --> G --> H
+    A --> C --> D --> E --> F --> G --> H
 ```
 ---
 
@@ -102,7 +111,7 @@ Multi-channel EEG during sustained-attention driving simulation. 27 subjects, ~6
 Download: https://figshare.com/articles/dataset/Multi-channel_EEG_recordings_during_a_sustained-attention_driving_task_preprocessed_dataset_/7666055
 
 **Validation — SEED-VIG**
-Forehead EEG (17 channels) during driving scene observation. 23 subjects, ~2h sessions. Fatigue label = PERCLOS (proportion of eye closure per 8s epoch).
+Forehead EEG features (4 channels) recorded during simulated driving. 23 sessions of ~2h. Fatigue label = PERCLOS (proportion of eye closure per 8s epoch).
 Download: https://bcmi.sjtu.edu.cn/home/seed/seed-vig.html
 
 ## Project Structure
@@ -173,12 +182,16 @@ FrontalGuard is the scientific foundation for that question.
 - Attention Elasticity and Stability Index are heuristic metrics, not clinically validated
 - Alert threshold (0.65) is empirically chosen, not clinically justified
 - No real-time streaming capability yet
-- Validated on two datasets; broader generalisation requires further testing
+- Within-dataset performance on a new person is weak (LOSO r = 0.199, or 0.082 without the duplicated recording)
+- Features are not identical across the two datasets: SEED-VIG provides band features, so spectral entropy is approximated by a gamma/total ratio
+- The code treats the SEED-VIG forehead channels as Fp1, Fpz, Fp2 and Fz; this mapping is an assumption
+- Tested on two datasets only
 
 ---
 
 ## Future Work
 
+- Compute the same features on both datasets, and compare the model against single-feature baselines
 - SHAP per-window feature attribution in PDF report
 - Personalised baseline adaptation (first-session calibration)
 - Longitudinal multi-session tracking
@@ -192,7 +205,7 @@ FrontalGuard is the scientific foundation for that question.
 
 Cao, Z. et al. (2019). Multi-channel EEG recordings during a sustained-attention driving task. *Scientific Data*, 6, 19.
 
-Zheng, W. et al. (2017). Multimodal Emotion Recognition Using Multimodal Deep Learning. *arXiv*.
+Zheng, W.-L. & Lu, B.-L. (2017). A multimodal approach to estimating vigilance using EEG and forehead EOG. *Journal of Neural Engineering*, 14(2), 026017.
 
 Lundberg, S. & Lee, S.I. (2017). A Unified Approach to Interpreting Model Predictions. *NeurIPS*.
 

@@ -70,10 +70,6 @@ for mat_file in sorted(FOREHEAD_DIR.glob("*.mat")):
     all_mae.append(mae)
     print(f"  {name}: r={r:.3f}, MAE={mae:.4f}")
 
-all_r.append(float(r))
-all_mae.append(float(mae))
-
-# Remove nan sessions (constant PERCLOS = no variance = undefined correlation)
 # Remove nan sessions (constant PERCLOS = no variance = undefined correlation)
 all_r   = np.array(all_r, dtype=float)
 all_mae = np.array(all_mae, dtype=float)

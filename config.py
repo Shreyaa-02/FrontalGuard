@@ -11,7 +11,7 @@ OUTPUTS_PLOTS = os.path.join(BASE_DIR, "outputs", "plots")
 OUTPUTS_REPORTS = os.path.join(BASE_DIR, "outputs", "reports")
 
 # ─── EEG Acquisition ─────────────────────────────────────────────────────────
-SFREQ = 500          # SEED-VIG sampling rate (Hz)
+SFREQ = 500          # Cao et al. sampling rate (Hz)
 CHANNELS = ["FP1", "FP2", "FZ"]
 CHANNEL_INDICES = {"FP1": 0, "FP2": 1, "FZ": 4}
 # ─── Frequency Bands (Hz) ─────────────────────────────────────────────────────
@@ -27,7 +27,7 @@ BANDS = {
 WINDOW_SEC = 30        # Window length in seconds
 STEP_SEC = 15          # Step size in seconds (50% overlap)
 WINDOW_SAMPLES = int(WINDOW_SEC * SFREQ)   # 15000 samples
-STEP_SAMPLES = int(STEP_SEC * SFREQ)       # 75000 samples
+STEP_SAMPLES = int(STEP_SEC * SFREQ)       # 7500 samples
 
 # ─── Feature Extraction ───────────────────────────────────────────────────────
 # Which features to compute per window

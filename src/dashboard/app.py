@@ -127,7 +127,7 @@ app.layout = html.Div(
                 "Monitors frontal EEG signals (Fp1, Fp2, Fz) to estimate cognitive "
                 "fatigue evolution over time — identifying when vigilance degrades, "
                 "how severe it becomes, and how well it recovers. "
-                "Trained on Cao et al. driving EEG · Validated on SEED-VIG.",
+                "Trained on Cao et al. driving EEG · Tested zero-shot on SEED-VIG.",
                 style={"color": "#8B949E", "fontSize": "11px", "marginTop": "4px",
                        "maxWidth": "800px"}
             ),
@@ -501,9 +501,9 @@ def _validation_tab_layout():
     names = [shorten_name(n) for n in full_names]
 
     # computed before return — no assignments inside html calls
-    r_status = "Strong Transfer" if mean_r > 0.3 else \
-               "Moderate Transfer" if mean_r > 0.15 else \
-               "Weak Transfer"
+    r_status = "Moderate correlation" if mean_r > 0.3 else \
+               "Weak correlation" if mean_r > 0.15 else \
+               "Little or no correlation"
     r_color  = COLORS["green"] if mean_r > 0.3 else \
                COLORS["yellow"] if mean_r > 0.15 else \
                COLORS["orange"]
@@ -552,14 +552,14 @@ def _validation_tab_layout():
                           "fontSize": "10px"}),
             ]), md=2),
             dbc.Col(html.Div(style={**CARD_STYLE, "textAlign": "center"}, children=[
-                html.Div("GENERALISATION SCORE", style={"color": "#C9D1D9",
+                html.Div("MEAN PEARSON R", style={"color": "#C9D1D9",
                           "fontSize": "10px", "letterSpacing": "1px",
                           "fontWeight": "600", "marginBottom": "8px"}),
                 html.Div(f"{mean_r:.3f}", style={"fontSize": "26px",
                           "fontWeight": "700", "color": "#FFFFFF", "marginBottom": "4px"}),
                 html.Div("zero-shot cross-dataset", style={"color": "#8B949E",
                           "fontSize": "10px", "marginBottom": "4px"}),
-                html.Div(f"✓ {r_status}", style={"color": r_color,
+                html.Div(r_status, style={"color": r_color,
                           "fontSize": "11px", "fontWeight": "600"}),
             ]), md=2),
             dbc.Col(html.Div(style={**CARD_STYLE, "textAlign": "center"}, children=[
@@ -571,11 +571,11 @@ def _validation_tab_layout():
                           "fontSize": "10px"}),
             ]), md=2),
             dbc.Col(html.Div(style={**CARD_STYLE, "textAlign": "center"}, children=[
-                html.Div("GENERALISES TO", style={"color": COLORS["text_muted"],
+                html.Div("POSITIVE SESSIONS", style={"color": COLORS["text_muted"],
                           "fontSize": "10px", "letterSpacing": "1px"}),
                 html.Div(f"{n_pos}/{n_valid}", style={"fontSize": "26px",
                           "fontWeight": "700", "color": COLORS["green"]}),
-                html.Div("sessions (positive r)", style={"color": COLORS["text_muted"],
+                html.Div("sessions with r > 0", style={"color": COLORS["text_muted"],
                           "fontSize": "10px"}),
             ]), md=2),
             dbc.Col(html.Div(style={**CARD_STYLE, "textAlign": "center"}, children=[
@@ -583,7 +583,7 @@ def _validation_tab_layout():
                           "fontSize": "10px", "letterSpacing": "1px"}),
                 html.Div("Cao et al.", style={"fontSize": "20px",
                           "fontWeight": "700", "color": COLORS["blue"]}),
-                html.Div("RT-based · 13 subjects", style={"color": COLORS["text_muted"],
+                html.Div("RT-based · 13 recordings", style={"color": COLORS["text_muted"],
                           "fontSize": "10px"}),
             ]), md=2),
         ], style={"marginBottom": "16px"}),
@@ -594,8 +594,8 @@ def _validation_tab_layout():
                     style={"color": COLORS["text_muted"], "fontSize": "11px",
                            "textTransform": "uppercase", "letterSpacing": "1px",
                            "marginBottom": "12px"}),
-            html.P("Green = positive correlation (model generalises). "
-                   "Red = negative (domain mismatch). "
+            html.P("Green = positive correlation. "
+                   "Red = negative correlation. "
                    "Blue dashed = mean.",
                    style={"color": COLORS["text_muted"], "fontSize": "11px",
                           "marginBottom": "8px"}),
@@ -611,15 +611,16 @@ def _validation_tab_layout():
             html.P([
                 "Model trained on ",
                 html.Strong("Cao et al. RT-based EEG"),
-                " (13 subjects, driving simulation) and tested ",
+                " (13 recordings, 12 unique, driving simulation) and tested ",
                 html.Strong("zero-shot"),
                 " on ",
                 html.Strong("SEED-VIG PERCLOS-based vigilance EEG"),
-                f" (24 sessions). Mean Pearson r={mean_r:.3f} across datasets "
-                "demonstrates frontal EEG fatigue features generalise beyond "
-                "training distribution. Individual variability (r range: "
-                f"{min(rs):.3f}–{max(rs):.3f}) motivates personalised "
-                "baseline adaptation in future work."
+                f" ({n_total} sessions). Mean Pearson r={mean_r:.3f}, with "
+                f"{n_pos}/{n_valid} sessions positive (r range: "
+                f"{min(rs):.3f}–{max(rs):.3f}). This is a proof of concept: "
+                "leave-one-subject-out performance within the Cao data is weak "
+                "(r = 0.199, or 0.082 after removing a duplicated recording), and "
+                "spectral entropy is approximated on SEED-VIG by a gamma/total ratio."
             ], style={"color": COLORS["text"], "fontSize": "15px", "lineHeight": "1.9"}),
         ]),
     ])

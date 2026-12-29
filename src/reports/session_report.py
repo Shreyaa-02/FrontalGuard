@@ -399,7 +399,7 @@ def generate_report(result,
         ],
         [
             Paragraph("Cognitive Fatigue Assessment Report  |  "
-                      "Fp1 · Fp2 · Fz  |  XGBoost Regressor  |  SEED-VIG Validated",
+                      "Fp1 · Fp2 · Fz  |  XGBoost Regressor  |  Zero-shot tested on SEED-VIG",
                       _sty(fontSize=8, textColor=colors.HexColor("#64748B"))),
             Paragraph(""),
         ],
@@ -422,7 +422,7 @@ def generate_report(result,
         "to track cognitive fatigue evolution throughout a work session. Produces a "
         "continuous fatigue trajectory identifying when vigilance degrades, how deeply "
         "it falls, and how effectively it recovers. Trained on Cao et al. driving EEG "
-        "(13 subjects) · Validated zero-shot on SEED-VIG (24 sessions, r = 0.451).",
+        "(13 recordings, 12 unique) · Tested zero-shot on SEED-VIG (23 sessions, r = 0.448).",
         border_color=RL_BLUE, bg_color=RL_BLUE_LT,
         text_color=RL_GRAY1, W=W,
     ))
@@ -635,22 +635,26 @@ def generate_report(result,
         ["Fatigue Onset",    "First window > baseline + 1 SD for ≥3 consecutive windows"],
         ["Stability Index",  "100 × (1 − (σ/μ − 0.2) / 1.3), clipped to [0, 100]"],
         ["Attn. Elasticity", "Mean(recovery slope / drop magnitude), normalised [0, 100]"],
-        ["Validation",       "Zero-shot SEED-VIG · 24 sessions · r = 0.184 · 17/24 positive"],
+        ["Validation",       "Zero-shot SEED-VIG · 23 sessions · r = 0.448 · 23/23 positive"],
     ], [4.2*cm, W - 4.2*cm]))
     story.append(Spacer(1, 7))
 
     # Cross-dataset
-    story.append(Paragraph("Cross-Dataset Generalisation",
+    story.append(Paragraph("Cross-Dataset Testing",
                             _sty(fontSize=10, textColor=RL_NAVY,
                                  fontName="Helvetica-Bold", spaceAfter=3)))
     story.append(_info_box(
-        "<b>Training:</b> Cao et al. driving EEG · 13 subjects · "
-        "LOSO Mean r = 0.199 · 3,767 windows<br/><br/>"
-        "<b>Validation:</b> SEED-VIG (independent lab) · 24 sessions · "
-        "Zero-shot Mean Pearson r = 0.451 · 24/24 sessions positive correlation <br/><br/>"
-        "<b>Finding:</b> Cross-dataset Mean Pearson r = 0.451 across 24 sessions "
-        "features trained on RT-based labels generalise to PERCLOS-based vigilance "
-        "labels in a separate laboratory, supporting real-world deployability.",
+        "<b>Training:</b> Cao et al. driving EEG · 13 recordings · "
+        "LOSO Mean r = 0.199 · 3,767 windows<br/>"
+        "<b>Data note:</b> two of the public files (s04_051130m, s05_051120m) contain "
+        "identical EEG. With one removed (12 recordings), LOSO Mean r = 0.082.<br/><br/>"
+        "<b>Validation:</b> SEED-VIG (independent lab) · 23 sessions · "
+        "Zero-shot Mean Pearson r = 0.448 · 23/23 sessions positive "
+        "(r = 0.438 · 23/23 when retrained without the duplicate)<br/><br/>"
+        "<b>Finding:</b> Proof of concept. Predictions tracked PERCLOS-based vigilance labels "
+        "from a separate laboratory, but within-dataset performance on a new person is weak. "
+        "Spectral entropy is approximated on SEED-VIG by a gamma/total ratio, so the features "
+        "are not identical across the two datasets.",
         border_color=RL_GREEN, bg_color=RL_GREEN_LT,
         text_color=colors.HexColor("#14532D"), W=W,
     ))
@@ -676,7 +680,7 @@ def generate_report(result,
     story.append(Paragraph(
         f"FrontalGuard  |  Generated {datetime.now().strftime('%Y-%m-%d %H:%M')}  |  "
         f"Fp1 · Fp2 · Fz  |  Cao et al. (2019) + SEED-VIG  |  "
-        f"github.com/shreyachopra/frontalguard",
+        f"github.com/Shreyaa-02/FrontalGuard",
         _sty(fontSize=7, textColor=RL_GRAY3, alignment=TA_CENTER)
     ))
 
