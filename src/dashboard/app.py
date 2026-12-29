@@ -775,7 +775,7 @@ def update_dashboard(data, threshold):
     baseline_mean, baseline_std = compute_baseline(raw)
     deg_depth = compute_degradation_depth(raw, baseline_mean)
     deg_pct = compute_degradation_pct(smoothed, threshold)
-    infl_idx = detect_fatigue_onset(smoothed)
+    infl_idx = detect_fatigue_onset(smoothed, baseline_mean, baseline_std)
     infl_sec = float(t[infl_idx]) if infl_idx is not None else None
 
     traj_fig = _build_trajectory_figure(t, raw, smoothed, alert_zones, baseline_mean,
