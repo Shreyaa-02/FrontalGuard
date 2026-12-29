@@ -11,13 +11,17 @@ They check that the code behaves correctly. They do not check how accurate the m
 
 ## What each test checks
 
+**Loader** (`tests/test_loader.py`)
+| Test | What it checks | Why it matters |
+|---|---|---|
+| EEG is in microvolts | A made-up recording in volts comes out in microvolts, and no feature is stuck at a default value | A real bug, see below |
+
 **Features** (`tests/test_features.py`)
 | Test | What it checks | Why it matters |
 |---|---|---|
 | Sine wave lands in the right band (3 tests) | A 6 Hz wave counts as theta, 10 Hz as alpha, 20 Hz as beta | Every feature is built on band power |
 | Alpha asymmetry | Doubling the amplitude at Fp2 gives ln(4) | Catches swapped channels or a wrong formula |
 | Rolling windows | 2 minutes of signal gives 7 windows, 7 features, no missing values, and the right labels | A wrong window or label time would train the model on the wrong answers |
-| Features do not depend on the unit | Volts and microvolts give the same ratios | **Known issue, see below** |
 
 **Model** (`tests/test_model.py`)
 | Test | What it checks | Why it matters |
@@ -45,17 +49,15 @@ They check that the code behaves correctly. They do not check how accurate the m
 
 **Report** (`tests/test_report.py`): a PDF is created and is not empty.
 
-## Known issue
+## The bug found while writing the tests
 
-The Cao EEG is loaded in volts, so its band power is usually smaller than the `1e-10` safety floor in `src/features/extractor.py`. As a result, on most Cao windows frontal alpha asymmetry is stuck at 0 and beta suppression at 0.5, and the θ/α ratio mostly follows theta power.
+The Cao EEG was loaded in volts, so its band power was usually smaller than the `1e-10` safety floor in `src/features/extractor.py`. On most Cao windows, frontal alpha asymmetry was stuck at 0 and beta suppression at 0.5.
 
-The test for this is marked as an expected failure (`xfail`). Once the bug is fixed, pytest will report it so the mark can be removed.
+It came up while writing the tests, and a test comparing features in volts and microvolts confirmed it. The fix is one line in `src/loaders/Cao_loader.py`, which now converts to microvolts. The loader test above fails if that line is removed.
 
-Effect of converting to microvolts, measured in a separate run:
-
-| | Current code | With the fix |
+| Mean r | Before the fix | After the fix |
 |---|---|---|
-| Cao LOSO mean r, 13 recordings | 0.199 | 0.200 |
-| Cao LOSO mean r, without the duplicate | 0.082 | 0.095 |
-| SEED-VIG mean r | 0.448 (23/23 positive) | 0.382 (21/23 positive) |
-| SEED-VIG mean r, trained without the duplicate | 0.438 (23/23 positive) | 0.302 (19/23 positive) |
+| Cao LOSO, 13 recordings | 0.199 | 0.200 |
+| Cao LOSO, without the duplicate | 0.082 | 0.095 |
+| SEED-VIG | 0.448 (23/23 positive) | 0.382 (21/23 positive) |
+| SEED-VIG, trained without the duplicate | 0.438 (23/23 positive) | 0.302 (19/23 positive) |

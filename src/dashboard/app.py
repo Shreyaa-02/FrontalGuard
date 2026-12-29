@@ -501,10 +501,11 @@ def _validation_tab_layout():
     names = [shorten_name(n) for n in full_names]
 
     # computed before return — no assignments inside html calls
-    r_status = "Moderate correlation" if mean_r > 0.3 else \
+    r_status = "Moderate correlation" if mean_r > 0.5 else \
+               "Weak to moderate correlation" if mean_r > 0.3 else \
                "Weak correlation" if mean_r > 0.15 else \
                "Little or no correlation"
-    r_color  = COLORS["green"] if mean_r > 0.3 else \
+    r_color  = COLORS["green"] if mean_r > 0.5 else \
                COLORS["yellow"] if mean_r > 0.15 else \
                COLORS["orange"]
 
@@ -619,8 +620,9 @@ def _validation_tab_layout():
                 f"{n_pos}/{n_valid} sessions positive (r range: "
                 f"{min(rs):.3f}–{max(rs):.3f}). This is a proof of concept: "
                 "leave-one-subject-out performance within the Cao data is weak "
-                "(r = 0.199, or 0.082 after removing a duplicated recording), and "
-                "spectral entropy is approximated on SEED-VIG by a gamma/total ratio."
+                "(r = 0.200, or 0.095 after removing a duplicated recording), "
+                "spectral entropy is approximated on SEED-VIG by a gamma/total ratio, and "
+                "the model does not yet beat its best single feature."
             ], style={"color": COLORS["text"], "fontSize": "15px", "lineHeight": "1.9"}),
         ]),
     ])

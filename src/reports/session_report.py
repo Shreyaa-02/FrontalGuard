@@ -422,7 +422,7 @@ def generate_report(result,
         "to track cognitive fatigue evolution throughout a work session. Produces a "
         "continuous fatigue trajectory identifying when vigilance degrades, how deeply "
         "it falls, and how effectively it recovers. Trained on Cao et al. driving EEG "
-        "(13 recordings, 12 unique) · Tested zero-shot on SEED-VIG (23 sessions, r = 0.448).",
+        "(13 recordings, 12 unique) · Tested zero-shot on SEED-VIG (23 sessions, r = 0.382).",
         border_color=RL_BLUE, bg_color=RL_BLUE_LT,
         text_color=RL_GRAY1, W=W,
     ))
@@ -635,7 +635,7 @@ def generate_report(result,
         ["Fatigue Onset",    "First window > baseline + 1 SD for ≥3 consecutive windows"],
         ["Stability Index",  "100 × (1 − (σ/μ − 0.2) / 1.3), clipped to [0, 100]"],
         ["Attn. Elasticity", "Mean(recovery slope / drop magnitude), normalised [0, 100]"],
-        ["Validation",       "Zero-shot SEED-VIG · 23 sessions · r = 0.448 · 23/23 positive"],
+        ["Validation",       "Zero-shot SEED-VIG · 23 sessions · r = 0.382 · 21/23 positive"],
     ], [4.2*cm, W - 4.2*cm]))
     story.append(Spacer(1, 7))
 
@@ -645,14 +645,14 @@ def generate_report(result,
                                  fontName="Helvetica-Bold", spaceAfter=3)))
     story.append(_info_box(
         "<b>Training:</b> Cao et al. driving EEG · 13 recordings · "
-        "LOSO Mean r = 0.199 · 3,767 windows<br/>"
+        "LOSO Mean r = 0.200 · 3,767 windows<br/>"
         "<b>Data note:</b> two of the public files (s04_051130m, s05_051120m) contain "
-        "identical EEG. With one removed (12 recordings), LOSO Mean r = 0.082.<br/><br/>"
+        "identical EEG. With one removed (12 recordings), LOSO Mean r = 0.095.<br/><br/>"
         "<b>Validation:</b> SEED-VIG (independent lab) · 23 sessions · "
-        "Zero-shot Mean Pearson r = 0.448 · 23/23 sessions positive "
-        "(r = 0.438 · 23/23 when retrained without the duplicate)<br/><br/>"
-        "<b>Finding:</b> Proof of concept. Predictions tracked PERCLOS-based vigilance labels "
-        "from a separate laboratory, but within-dataset performance on a new person is weak. "
+        "Zero-shot Mean Pearson r = 0.382 · 21/23 sessions positive "
+        "(r = 0.302 · 19/23 when retrained without the duplicate)<br/><br/>"
+        "<b>Finding:</b> Proof of concept. Predictions showed a weak-to-moderate correlation with "
+        "PERCLOS-based vigilance labels from a separate laboratory, and within-dataset performance on a new person is weak. "
         "Spectral entropy is approximated on SEED-VIG by a gamma/total ratio, so the features "
         "are not identical across the two datasets.",
         border_color=RL_GREEN, bg_color=RL_GREEN_LT,

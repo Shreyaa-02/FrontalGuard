@@ -36,29 +36,42 @@ Built on 3 frontal channels (Fp1, Fp2, Fz) deployable on BrainLink 2ch or BrainB
 | Recordings | 13, one per subject ID (12 unique, see data note) |
 | Total windows | 3,767 |
 | Validation method | Leave-One-Subject-Out (LOSO) |
-| Mean Pearson r | 0.199 |
-| Mean MAE | 0.184 |
-| Mean Pearson r without the duplicated recording | 0.082 (12 recordings, MAE 0.194) |
+| Mean Pearson r | 0.200 |
+| Mean MAE | 0.192 |
+| Mean Pearson r without the duplicated recording | 0.095 (12 recordings, MAE 0.202) |
 
-> **Data note:** two files in the public dataset, `s04_051130m` and `s05_051120m`, contain identical EEG. When one is held out, the model has already seen the same signal in the other, which inflates the LOSO score. With `s05_051120m` removed, mean r falls from 0.199 to 0.082, so predicting fatigue for a new person within this dataset is still weak.
+> **Data note:** two files in the public dataset, `s04_051130m` and `s05_051120m`, contain identical EEG. When one is held out, the model has already seen the same signal in the other, which inflates the LOSO score. With `s05_051120m` removed, mean r falls from 0.200 to 0.095, so predicting fatigue for a new person within this dataset is still weak.
 
 ### Validation — SEED-VIG Vigilance EEG (Zero-Shot, Independent Lab)
 | Metric | Value |
 |--------|-------|
 | Sessions | 23 |
 | Validation method | Zero-shot (no SEED-VIG training data; features min-max scaled within each session) |
-| Mean Pearson r | **0.448 ± 0.189** |
-| Sessions with positive correlation | **23 / 23** |
-| Best session r | 0.695 |
+| Mean Pearson r | **0.382 ± 0.260** |
+| Sessions with positive correlation | **21 / 23** |
+| Best / lowest session r | 0.783 / -0.125 |
+| Mean MAE | 0.227 |
 
-> Model trained on reaction-time labels from Cao et al. and tested on PERCLOS labels from a separate laboratory. Retrained without the duplicated Cao recording, the result is similar: mean r = 0.438, 23 / 23 positive.
+> Model trained on reaction-time labels from Cao et al. and tested on PERCLOS labels from a separate laboratory. Retrained without the duplicated Cao recording, the result is lower: mean r = 0.302, 19 / 23 positive.
 
 **Extra checks** (run separately, script not in this repo)
-- Time-shifting the predictions 2,000 times gave a highest mean r of 0.11, so the result is unlikely to be chance.
-- After removing the linear trend over each session, mean r is 0.42, so it is not only time-on-task.
-- One input alone, the gamma/total ratio used in place of spectral entropy, reaches mean r = -0.54. That is stronger in magnitude than the full model.
+- Time-shifting the predictions 2,000 times gave a highest mean r of 0.10, so the result is unlikely to be chance.
+- After removing the linear trend over each session, mean r is 0.36, so it is not only time-on-task.
+- Two inputs do better alone than the full model: the gamma/total ratio used in place of spectral entropy (mean r = -0.54) and β suppression (mean r = 0.42). The model does not yet beat a single-feature baseline.
 
-This is a proof of concept. An earlier version of this README reported 24 sessions and r = 0.451 because the script counted the last session twice.
+This is a proof of concept with a weak-to-moderate cross-dataset correlation.
+
+### Bug found while writing the tests
+Writing the test suite exposed a unit bug, and a test comparing volts with microvolts confirmed it. The Cao EEG was loaded in volts, so most band powers fell below a `1e-10` safety floor, and frontal α asymmetry and β suppression were constant on most training windows. The loader now converts to microvolts, and a test covers it.
+
+| Mean Pearson r | Before the fix | After the fix |
+|---|---|---|
+| Cao LOSO, 13 recordings | 0.199 | 0.200 |
+| Cao LOSO, without the duplicate | 0.082 | 0.095 |
+| SEED-VIG | 0.448 (23 / 23 positive) | 0.382 (21 / 23 positive) |
+| SEED-VIG, trained without the duplicate | 0.438 (23 / 23 positive) | 0.302 (19 / 23 positive) |
+
+The corrected numbers are lower, and they are the ones reported here. An earlier version of this README also reported 24 sessions and r = 0.451, because the script counted the last session twice.
 
 ---
 
@@ -177,7 +190,7 @@ pip install -r requirements-dev.txt
 pytest -v
 ```
 
-19 tests on made-up signals cover the features, model, trajectory, result summary and PDF report. No dataset is needed. [TESTING.md](TESTING.md) explains each one.
+19 tests on made-up signals cover the loader, features, model, trajectory, result summary and PDF report. No dataset is needed. [TESTING.md](TESTING.md) explains each one.
 
 ---
 
@@ -195,10 +208,9 @@ FrontalGuard is the scientific foundation for that question.
 - Attention Elasticity and Stability Index are heuristic metrics, not clinically validated
 - Alert threshold (0.65) is empirically chosen, not clinically justified
 - No real-time streaming capability yet
-- Within-dataset performance on a new person is weak (LOSO r = 0.199, or 0.082 without the duplicated recording)
+- Within-dataset performance on a new person is weak (LOSO r = 0.200, or 0.095 without the duplicated recording)
 - Features are not identical across the two datasets: SEED-VIG provides band features, so spectral entropy is approximated by a gamma/total ratio
 - The code treats the SEED-VIG forehead channels as Fp1, Fpz, Fp2 and Fz; this mapping is an assumption
-- **Known issue:** the Cao EEG is loaded in volts, so most band powers fall below a safety floor and two of the seven features (frontal α asymmetry and β suppression) are constant on most training windows. Converting to microvolts leaves LOSO almost unchanged (r = 0.200) but lowers SEED-VIG to r = 0.382, 21 / 23 positive. Details in [TESTING.md](TESTING.md)
 - Tested on two datasets only
 
 ---

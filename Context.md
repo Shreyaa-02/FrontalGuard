@@ -6,8 +6,8 @@ Fully working end-to-end pipeline. All major features implemented.
 ## What's done
 - [x] Cao loader (EEGLAB .set format, RT labels)
 - [x] Rolling window feature extraction (7 features)
-- [x] XGBoost regressor + LOSO CV (r=0.199; 0.082 without the duplicated recording)
-- [x] SEED-VIG zero-shot validation (r=0.448, 23/23 positive)
+- [x] XGBoost regressor + LOSO CV (r=0.200; 0.095 without the duplicated recording)
+- [x] SEED-VIG zero-shot validation (r=0.382, 21/23 positive)
 - [x] Trajectory engine (onset, alert zones, AES, stability)
 - [x] SHAP explainability (TreeExplainer, bar + trajectory plots)
 - [x] Plotly Dash dashboard (3 tabs)
@@ -15,9 +15,11 @@ Fully working end-to-end pipeline. All major features implemented.
 - [x] GitHub README
 
 ## Key numbers to know
-- Training: 13 Cao recordings, 3767 windows, LOSO r=0.199
-- Data note: s04_051130m and s05_051120m contain identical EEG; without s05, LOSO r=0.082
-- Validation: 23 SEED-VIG sessions, zero-shot r=0.448, 23/23 positive (0.438, 23/23 retrained without the duplicate)
+- Training: 13 Cao recordings, 3767 windows, LOSO r=0.200
+- Data note: s04_051130m and s05_051120m contain identical EEG; without s05, LOSO r=0.095
+- Validation: 23 SEED-VIG sessions, zero-shot r=0.382, 21/23 positive (0.302, 19/23 retrained without the duplicate)
+- Unit fix (Dec 2026): Cao EEG is now converted from volts to microvolts; before the fix SEED-VIG r was 0.448
+- Beta suppression alone (r=0.42) and the gamma/total ratio alone (r=-0.54) do better than the full model on SEED-VIG
 - Spectral entropy fix: replaced placeholder 3.5 with gamma/total DE ratio
 - Alert threshold default: 0.65 (empirical, not clinically justified)
 - AES and Stability Index are heuristic metrics — label them as such

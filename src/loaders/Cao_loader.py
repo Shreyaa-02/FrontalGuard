@@ -41,7 +41,7 @@ def load_subject(subject_id: int, data_dir: str = DATA_RAW) -> dict:
 
     # Extract frontal channels only
     raw.pick(CHANNELS)
-    eeg_frontal = raw.get_data()   # (3, n_samples)
+    eeg_frontal = raw.get_data() * 1e6   # (3, n_samples), volts → microvolts
 
     # Compute RT-based fatigue labels
     rt_times, rt_values = compute_rt_labels(raw)
